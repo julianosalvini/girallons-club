@@ -1,0 +1,24 @@
+GIRALLON'S CLUB - app desktop (instalador unico, sem programas externos)
+
+GERAR O INSTALADOR SEM INSTALAR NADA: envie esta pasta a um repositorio no github.com,
+aba Actions > "Gerar instaladores" > baixe o .exe em Artifacts. (Ou: npm install && npm run dist)
+
+CONTA E CODIGO: cada pessoa cria usuario+senha no app. O app gera um codigo de identidade
+(GC-XXXX-XXXX-XXXX) ligado a uma chave criptografica: ninguem consegue se passar por voce.
+AMIGOS: botao "Add friend" -> digite o codigo do amigo (ambos se adicionam).
+MESA: o Mestre clica "Hospedar minha mesa", abre "Add friend" e marca "Convidar" nos amigos.
+Passe o endereco mostrado (IP:7777) aos amigos; so convidados entram. Na 1a vez o amigo digita
+o endereco; depois ele fica salvo no menu. Chat, salas e playlists ficam salvos no PC do Mestre.
+APAGAR: so o Mestre apaga mensagens (x), o chat da sala e salas.
+Rede local: libere a porta 7777 no firewall. Internet: encaminhe a porta 7777 no roteador do Mestre.
+
+VOZ: botao "Entrar na voz" no rodape entra no canal de voz da sala atual (como no Discord, voce
+pode trocar de sala de texto e continuar na voz). "Mutar" silencia seu microfone. Quem esta na voz
+aparece sob o nome da sala, e o nome fica verde quando a pessoa fala. O audio vai direto entre os PCs
+(WebRTC); o servidor do Mestre so faz a ligacao. Recomendado ate ~8 pessoas por sala de voz.
+Permita o acesso ao microfone se o sistema pedir. Pela internet usa o servidor STUN publico do Google
+so para achar o caminho entre os PCs (na rede local nao e necessario).
+
+VOLUME: na voz, botao "Volumes" ajusta o volume de cada pessoa (0-100%); fica salvo por pessoa.
+SERVIDOR: a mesa roda no computador do Mestre (admin); nao existe servidor externo.
+LOGO: renderer/assets/girallon.png (PNG com fundo transparente, 1024x1024); build/icon.png e o icone do instalador.
