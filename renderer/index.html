@@ -67,7 +67,7 @@ const M=r=>media[r]||(media[r]={theme:[],fx:[]}),url=a=>URL.createObjectURL(new 
 const b64=a=>{let r='',u=new Uint8Array(a);for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r)},unb=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer;
 // ---- conta ----
 async function auth(reg){const r=await G.auth(lu.value,lp.value,reg);if(r.err)return lm.textContent=r.err;P=r.profile;lp.value='';menu_()}
-bL.onclick=()=>auth(false);bR.onclick=()=>auth(true);lp.onkeydown=e=>e.key=='Enter'&&auth(false);
+bL.onclick=()=>auth(false);bR.onclick=()=>auth(true);lp.onkeydown=e=>{if(e.key=='Enter')auth(false)};
 function menu_(){login.style.display='none';app.style.display='none';menu.style.display='flex';mh.textContent='Olá, '+P.name;mc.textContent=P.code;
  mt.innerHTML=P.tables.map(a=>`<button data-a="${esc(a)}">${esc(a)}</button>`).join('');mt.querySelectorAll('button').forEach(b=>b.onclick=()=>connect(b.dataset.a))}
 mcp.onclick=()=>navigator.clipboard.writeText(P.code);
