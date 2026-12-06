@@ -38,13 +38,13 @@ ipcMain.handle('sign', (e, nonce) => {
 });
 
 // ---------- Mesa (servidor embutido; dados salvos no PC do Mestre) ----------
-const ADMIN = ['room', 'media', 'theme', 'fx', 'invite', 'clear', 'delmsg', 'delroom'];
+const ADMIN = ['room', 'media', 'theme', 'fx', 'invite', 'clear', 'delmsg', 'delroom', 'bg'];
 const DICE = [4, 6, 8, 10, 12, 20, 100];
 function host() {
   if (info) return info;
-  const me = readU()[session], key = crypto.randomBytes(16).toString('hex'), port = 7777;
+  const t0 = Date.now(), me = readU()[session], key = crypto.randomBytes(16).toString('hex'), port = 7777;
   const file = path.join(dir(), `mesa-${me.code}.json`);
-  let st = { rooms: ['Taverna', 'Masmorra'], invited: [], logs: {}, items: [] };
+  let st = { rooms: ['Taverna', 'Masmorra'], invited: [], logs: {}, items: [], bg: {} };
   try { st = { ...st, ...JSON.parse(fs.readFileSync(file)) }; } catch {}
   let t; const save = () => { clearTimeout(t); t = setTimeout(() => fs.writeFile(file, JSON.stringify(st), () => {}), 500); };
   const wss = new WebSocketServer({ port, maxPayload: 300 * 1024 * 1024 });
@@ -65,7 +65,7 @@ function host() {
           if (!ok || !st.invited.includes(code)) throw 0;
         } catch { ws.send(JSON.stringify({ t: 'denied' })); return ws.close(); }
         ws.joined = true; ws.admin = admin; ws.code = code; ws.name = String(m.name || '?').slice(0, 24);
-        ws.send(JSON.stringify({ t: 'state', admin, rooms: st.rooms, invited: st.invited, logs: st.logs, items: st.items, users: users() }));
+        ws.send(JSON.stringify({ t: 'state', admin, rooms: st.rooms, invited: st.invited, logs: st.logs, items: st.items, bg: st.bg, up: Date.now() - t0, users: users() }));
         return bc({ t: 'users', users: users() });
       }
       if (!ws.joined || (ADMIN.includes(m.t) && !ws.admin)) return;
@@ -81,11 +81,15 @@ function host() {
         return;
       }
       else if (m.t === 'room') { const r = String(m.r || '').trim().slice(0, 30); if (!r || R(r)) return; st.rooms.push(r); st.logs[r] = []; m = { t: 'room', r }; }
-      else if (m.t === 'delroom') { if (st.rooms.length < 2 || !R(m.r)) return; wss.clients.forEach(c => { if (c.voice === m.r) c.voice = null; }); st.rooms = st.rooms.filter(x => x !== m.r); delete st.logs[m.r]; st.items = st.items.filter(x => x.r !== m.r); }
+      else if (m.t === 'delroom') { if (st.rooms.length < 2 || !R(m.r)) return; wss.clients.forEach(c => { if (c.voice === m.r) c.voice = null; }); st.rooms = st.rooms.filter(x => x !== m.r); delete st.logs[m.r]; delete st.bg[m.r]; st.items = st.items.filter(x => x.r !== m.r); }
       else if (m.t === 'invite') {
         const c = String(m.code), on = !!m.on; st.invited = st.invited.filter(x => x !== c); if (on) st.invited.push(c);
         if (!on) wss.clients.forEach(w => !w.admin && w.code === c && w.close());
         m = { t: 'invite', invited: st.invited };
+      }
+      else if (m.t === 'bg') { // fundo do chat (só o Mestre)
+        if (!R(m.r)) return; const img = /^data:image\//.test(m.img || '') && m.img.length < 12e6 ? m.img : null;
+        if (img) st.bg[m.r] = img; else delete st.bg[m.r]; m = { t: 'bg', r: m.r, img };
       }
       else if (m.t === 'clear') { if (!R(m.r)) return; st.logs[m.r] = []; }
       else if (m.t === 'delmsg') { if (!R(m.r)) return; st.logs[m.r] = log(m.r).filter(x => x.id !== m.id); }
@@ -93,14 +97,14 @@ function host() {
       else if (m.t === 'theme' || m.t === 'fx') { if (!R(m.r)) return; }
       else if (m.t === 'chat') {
         if (!R(m.r)) return; const img = /^data:image\//.test(m.img || '') ? m.img : undefined;
-        m = { t: 'chat', r: m.r, id: crypto.randomUUID(), who: ws.name, code: ws.code, x: String(m.x || '').slice(0, 2000), img };
+        m = { t: 'chat', r: m.r, id: crypto.randomUUID(), ts: Date.now(), who: ws.name, code: ws.code, x: String(m.x || '').slice(0, 2000), img };
         if (!m.x && !img) return; log(m.r).push(m);
       }
       else if (m.t === 'roll') { // o servidor rola os dados: ninguém pode forjar resultado
         const die = +m.die, qty = Math.min(20, Math.max(1, +m.qty | 0)), bonus = Math.min(999, Math.max(0, +m.bonus | 0));
         if (!R(m.r) || !DICE.includes(die)) return;
         const rolls = Array.from({ length: qty }, () => 1 + crypto.randomInt(die));
-        m = { t: 'roll', r: m.r, id: crypto.randomUUID(), who: ws.name, code: ws.code, die, qty, bonus, rolls, total: rolls.reduce((a, b) => a + b, 0) + bonus };
+        m = { t: 'roll', r: m.r, id: crypto.randomUUID(), ts: Date.now(), who: ws.name, code: ws.code, die, qty, bonus, rolls, total: rolls.reduce((a, b) => a + b, 0) + bonus };
         log(m.r).push(m);
       } else return;
       for (const r in st.logs) if (st.logs[r].length > 500) st.logs[r] = st.logs[r].slice(-500);
@@ -114,8 +118,9 @@ ipcMain.handle('host', () => host());
 app.whenReady().then(() => {
   ses.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(perm === 'media'));
   ses.defaultSession.setPermissionCheckHandler((wc, perm) => perm === 'media');
-  const w = new BrowserWindow({ width: 1100, height: 720, backgroundColor: '#14110f', autoHideMenuBar: true, title: "Girallon's Club", icon: path.join(__dirname, 'renderer', 'assets', 'girallon.png'),
+  const w = new BrowserWindow({ width: 1100, height: 720, backgroundColor: '#0d0b09', show: false, autoHideMenuBar: true, title: "Girallon's Club", icon: path.join(__dirname, 'renderer', 'assets', 'girallon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js') } });
+  w.once('ready-to-show', () => w.show());
   w.loadFile('renderer/index.html');
 });
 app.on('window-all-closed', () => app.quit());

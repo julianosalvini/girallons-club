@@ -22,3 +22,13 @@ so para achar o caminho entre os PCs (na rede local nao e necessario).
 VOLUME: na voz, botao "Volumes" ajusta o volume de cada pessoa (0-100%); fica salvo por pessoa.
 SERVIDOR: a mesa roda no computador do Mestre (admin); nao existe servidor externo.
 LOGO: renderer/assets/girallon.png (PNG com fundo transparente, 1024x1024); build/icon.png e o icone do instalador.
+
+CONFIGURACOES: botao "Configuracoes" escolhe microfone (entrada) e saida de audio (fones/caixas).
+Vale na hora, inclusive em chamada, e fica salvo. A saida tambem vale para Theme Song e Now.
+FUNDO DO CHAT: o Mestre usa "Fundo" no topo da sala para escolher uma imagem do PC dele (por sala);
+todos veem. "Remover fundo" volta ao padrao. Fica salvo junto com a mesa.
+
+ABERTURA: o logo oficial aparece por 4 segundos ao abrir o app, com a musica de abertura
+(renderer/assets/intro.mp3). Para nao tocar mais: Configuracoes > desmarque "Tocar a musica de abertura".
+TEMPO DA MESA: o topo da sala mostra ha quanto tempo a mesa esta ativa.
+FALA: quem esta falando tem o nome em negrito e piscando (lista da sala e lista "Na mesa").
