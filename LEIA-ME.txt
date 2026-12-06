@@ -50,3 +50,18 @@ FICHAS (Vampiro: A Idade das Trevas)
 - "Compartilhar no chat" gera uma imagem estatica da ficha e envia para a sala atual.
 - O Mestre ve as fichas dos jogadores (somente leitura) em "Fichas" no topo.
 - D&D 3.5 e 5e: aparecem como "Em breve".
+
+NOVIDADES
+- LOGIN SALVO: marque "Salvar login e senha neste computador" na tela de login. A senha e guardada
+  criptografada pelo sistema (Windows) e so funciona neste computador/usuario do Windows.
+- PLAYLISTS: no painel Theme Song / Now (admin): "Salvar playlist" guarda a lista da sala no seu PC;
+  "Playlists salvas" carrega em qualquer sala/mesa.
+- AVATAR: clique na sua foto (canto inferior esquerdo) e escolha uma imagem JPEG/PNG. Aparece ao lado do nome.
+- ARQUIVOS: botao clipe no chat. Envie para a sala toda (aparece no chat com botao Baixar) ou em privado para
+  uma pessoa (ela recebe um aviso e acha no clipe, em "Recebidos"). Limite 25 MB. Os arquivos ficam na memoria
+  do PC do Mestre enquanto a mesa estiver aberta.
+- ALARME: botao Alarme. Daqui a X minutos ou em um horario; toca som e mostra aviso. O admin pode marcar
+  "Para todos na mesa".
+- ENQUETE: botao grafico no chat. Aberta = mostra o nome de quem votou; Fechada = anonima. Cada pessoa tem 1 voto
+  e pode mudar.
+- FICHAS: agora o admin tambem pode preencher a propria ficha.

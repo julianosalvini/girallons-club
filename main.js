@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session: ses } = require('electron');
+const { app, BrowserWindow, ipcMain, session: ses, safeStorage } = require('electron');
 const path = require('path'), os = require('os'), fs = require('fs'), crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
@@ -7,7 +7,7 @@ const readU = () => { try { return JSON.parse(fs.readFileSync(uf())); } catch { 
 const hash = (pw, salt) => crypto.scryptSync(pw, salt, 64);
 const codeOf = pubB64 => { const h = crypto.createHash('sha256').update(Buffer.from(pubB64, 'base64')).digest('hex').toUpperCase(); return `GC-${h.slice(0,4)}-${h.slice(4,8)}-${h.slice(8,12)}`; };
 let session = null, info = null;
-const pub = u => ({ name: u.name, code: u.code, pub: u.pub, friends: u.friends, tables: u.tables });
+const pub = u => ({ name: u.name, code: u.code, pub: u.pub, friends: u.friends, tables: u.tables, avatar: u.avatar || null });
 
 // ---------- Contas locais (senha com scrypt; identidade = par de chaves ed25519) ----------
 ipcMain.handle('auth', (e, user, pw, reg) => {
@@ -30,13 +30,29 @@ ipcMain.handle('auth', (e, user, pw, reg) => {
 ipcMain.handle('save', (e, P) => {
   const db = readU(), u = db[session]; if (!u) return;
   u.friends = (P.friends || []).slice(0, 500).map(f => ({ code: String(f.code), name: f.name ? String(f.name).slice(0, 24) : null }));
-  u.tables = (P.tables || []).slice(0, 50).map(String); fs.writeFileSync(uf(), JSON.stringify(db));
+  u.tables = (P.tables || []).slice(0, 50).map(String);
+  u.avatar = typeof P.avatar === 'string' && /^data:image\//.test(P.avatar) && P.avatar.length < 80000 ? P.avatar : null; fs.writeFileSync(uf(), JSON.stringify(db));
 });
 ipcMain.handle('sign', (e, nonce) => {
   const u = readU()[session]; if (!u) return '';
   return crypto.sign(null, Buffer.from(String(nonce)), crypto.createPrivateKey({ key: Buffer.from(u.priv, 'base64'), format: 'der', type: 'pkcs8' })).toString('base64');
 });
 
+// ---------- salvar login/senha (senha criptografada pelo sistema operacional) ----------
+const remFile = () => path.join(dir(), 'remember.json');
+ipcMain.handle('remGet', () => { try { const j = JSON.parse(fs.readFileSync(remFile())); let pw = ''; if (j.pw && safeStorage.isEncryptionAvailable()) pw = safeStorage.decryptString(Buffer.from(j.pw, 'base64')); return { user: j.user || '', pw }; } catch { return null; } });
+ipcMain.handle('remSet', (e, user, pw) => { try { const o = { user: String(user) }; if (pw && safeStorage.isEncryptionAvailable()) o.pw = safeStorage.encryptString(String(pw)).toString('base64'); fs.writeFileSync(remFile(), JSON.stringify(o)); return { encrypted: !!o.pw }; } catch { return {}; } });
+ipcMain.handle('remDel', () => { try { fs.unlinkSync(remFile()); } catch {} });
+// ---------- playlists salvas no PC (Theme Song / Now) ----------
+const plDir = () => { const d = path.join(dir(), 'playlists'); fs.mkdirSync(d, { recursive: true }); return d; };
+ipcMain.handle('plList', () => fs.readdirSync(plDir()).filter(f => f.endsWith('.json')).map(f => { try { const j = JSON.parse(fs.readFileSync(path.join(plDir(), f))); return { id: f.slice(0, -5), name: j.name, kind: j.kind, count: j.items.length }; } catch { return null; } }).filter(Boolean));
+ipcMain.handle('plSave', (e, name, kind, items) => {
+  if (!['theme', 'fx'].includes(kind) || !Array.isArray(items)) return null;
+  const id = Date.now().toString(36) + crypto.randomBytes(3).toString('hex');
+  fs.writeFileSync(path.join(plDir(), id + '.json'), JSON.stringify({ name: String(name).slice(0, 40), kind, items: items.map(x => ({ name: String(x.name), b: String(x.b) })) })); return id;
+});
+ipcMain.handle('plGet', (e, id) => { if (!/^[a-z0-9]+$/.test(id)) return null; try { return JSON.parse(fs.readFileSync(path.join(plDir(), id + '.json'))); } catch { return null; } });
+ipcMain.handle('plDel', (e, id) => { if (/^[a-z0-9]+$/.test(id)) try { fs.unlinkSync(path.join(plDir(), id + '.json')); } catch {} });
 const fichaFile = u => path.join(dir(), `fichas-${u.code}.json`);
 ipcMain.handle('sheetLoad', () => { const u = readU()[session]; if (!u) return {}; try { return JSON.parse(fs.readFileSync(fichaFile(u))); } catch { return {}; } });
 ipcMain.handle('sheetSave', (e, g, data) => {
@@ -51,13 +67,13 @@ ipcMain.handle('rename', (e, name) => {
 });
 
 // ---------- Mesa (servidor embutido; dados salvos no PC do Mestre) ----------
-const ADMIN = ['room', 'media', 'theme', 'fx', 'invite', 'clear', 'delmsg', 'delroom', 'bg', 'tvol', 'move', 'setadmin', 'game'];
+const ADMIN = ['room', 'media', 'theme', 'fx', 'invite', 'clear', 'delmsg', 'delroom', 'bg', 'tvol', 'move', 'setadmin', 'game', 'alarm'];
 const DICE = [4, 6, 8, 10, 12, 20, 100], GAMES = ['vtm']; // vtm = Vampiro: A Idade das Trevas
 function host() {
   if (info) return info;
   const t0 = Date.now(), me = readU()[session], key = crypto.randomBytes(16).toString('hex'), port = 7777;
   const file = path.join(dir(), `mesa-${me.code}.json`);
-  let st = { rooms: ['Taverna', 'Masmorra'], invited: [], admins: [], logs: {}, items: [], bg: {}, vol: {}, game: null, sheets: {} };
+  let st = { rooms: ['Taverna', 'Masmorra'], invited: [], admins: [], logs: {}, items: [], bg: {}, vol: {}, game: null, sheets: {}, avatars: {} };
   try { st = { ...st, ...JSON.parse(fs.readFileSync(file)) }; } catch {}
   let t; const save = () => { clearTimeout(t); t = setTimeout(() => fs.writeFile(file, JSON.stringify(st), () => {}), 500); };
   const wss = new WebSocketServer({ port, maxPayload: 300 * 1024 * 1024 });
@@ -69,6 +85,13 @@ function host() {
   const bc = m => wss.clients.forEach(c => out(c, m));
   const bcRoom = (r, m) => wss.clients.forEach(c => c.joined && c.at === r && out(c, m));
   const users = () => [...wss.clients].filter(c => c.joined).map(c => ({ code: c.code, name: c.name, admin: c.admin, voice: c.voice || null, at: c.at }));
+  const files = {}, fkeys = [];
+  const pubPoll = (p, code) => { // enquete fechada: o servidor nunca revela quem votou em quê
+    const counts = p.opts.map(() => 0), names = p.opts.map(() => []); let mine = -1;
+    for (const [c, v] of Object.entries(p.votes)) { counts[v.o]++; if (p.open) names[v.o].push(v.n); if (c === code) mine = v.o; }
+    const { votes, ...rest } = p; return { ...rest, counts, names: p.open ? names : undefined, mine, total: Object.keys(p.votes).length };
+  };
+  const logsFor = code => { const o = {}; for (const r in st.logs) o[r] = st.logs[r].map(m => m.t === 'poll' ? pubPoll(m, code) : m); return o; };
   const roomInfo = (c, r) => { out(c, { t: 'tvol', r, v: st.vol[r] ?? 1 }); out(c, tstate(r)); };
   const enter = (c, r) => { c.at = r; c.voice = null; out(c, { t: 'moved', r }); roomInfo(c, r); };
   wss.on('connection', ws => {
@@ -87,12 +110,36 @@ function host() {
           admin = st.admins.includes(code);
         } catch { ws.send(JSON.stringify({ t: 'denied' })); return ws.close(); }
         ws.joined = true; ws.admin = admin; ws.code = code; ws.name = String(m.name || '?').slice(0, 24); ws.at = st.rooms[0];
-        out(ws, { t: 'state', admin, at: ws.at, rooms: st.rooms, invited: st.invited, logs: st.logs, items: st.items, bg: st.bg, game: st.game, sheets: admin ? st.sheets : undefined, up: now() - t0, users: users() });
+        out(ws, { t: 'state', admin, at: ws.at, rooms: st.rooms, invited: st.invited, logs: logsFor(code), avatars: st.avatars, items: st.items, bg: st.bg, game: st.game, sheets: admin ? st.sheets : undefined, up: now() - t0, users: users() });
         roomInfo(ws, ws.at);
         return bc({ t: 'users', users: users() });
       }
       if (!ws.joined || (ADMIN.includes(m.t) && !ws.admin)) return;
       const R = x => st.rooms.includes(x), log = r => (st.logs[r] = st.logs[r] || []), upd = () => bc({ t: 'users', users: users() });
+      if (m.t === 'avatar') { const img = /^data:image\//.test(m.img || '') && m.img.length < 80000 ? m.img : null; if (img) st.avatars[ws.code] = img; else delete st.avatars[ws.code]; save(); return bc({ t: 'avatar', code: ws.code, img }); }
+      if (m.t === 'poll') {
+        if (!R(m.r) || ws.at !== m.r) return;
+        const q = String(m.q || '').trim().slice(0, 200), opts = (Array.isArray(m.opts) ? m.opts : []).map(o => String(o).trim().slice(0, 100)).filter(Boolean).slice(0, 8);
+        if (!q || opts.length < 2) return;
+        const p = { t: 'poll', r: m.r, id: crypto.randomUUID(), ts: now(), who: ws.name, code: ws.code, q, opts, open: !!m.open, votes: {} };
+        log(m.r).push(p); save(); wss.clients.forEach(c => c.joined && out(c, pubPoll(p, c.code))); return;
+      }
+      if (m.t === 'vote') {
+        if (!R(m.r)) return; const p = log(m.r).find(x => x.id === m.id && x.t === 'poll'), o = +m.opt;
+        if (!p || !(o >= 0 && o < p.opts.length)) return; p.votes[ws.code] = { o, n: ws.name }; save();
+        wss.clients.forEach(c => c.joined && out(c, pubPoll(p, c.code))); return;
+      }
+      if (m.t === 'file') { // arquivos: ficam só na memória do PC do Mestre (até 120 MB no total)
+        if (!R(m.r) || ws.at !== m.r || typeof m.b !== 'string' || m.b.length > 34e6) return;
+        const name = String(m.name || 'arquivo').slice(0, 120), id = crypto.randomUUID(), to = m.to ? String(m.to) : null, size = Math.floor(m.b.length * 3 / 4);
+        files[id] = { name, b: m.b, to, from: ws.code }; fkeys.push(id);
+        while (fkeys.length > 1 && fkeys.reduce((s, k) => s + files[k].b.length, 0) > 160e6) delete files[fkeys.shift()];
+        if (!to) { const msg = { t: 'chat', r: m.r, id: crypto.randomUUID(), ts: now(), who: ws.name, code: ws.code, x: '', file: { id, name, size } }; log(m.r).push(msg); save(); return bc(msg); }
+        let ok = false; wss.clients.forEach(c => { if (c.joined && c.code === to) { ok = true; out(c, { t: 'pfile', id, who: ws.name, name, size }); } });
+        return out(ws, { t: 'pfileok', name, ok });
+      }
+      if (m.t === 'getfile') { const f = files[m.id]; if (!f || (f.to && f.to !== ws.code && f.from !== ws.code)) return out(ws, { t: 'file', id: m.id, missing: true }); return out(ws, { t: 'file', id: m.id, name: f.name, b: f.b }); }
+      if (m.t === 'alarm') { const ms = Math.min(864e5, Math.max(1000, +m.ms || 0)), label = String(m.label || 'Alarme').slice(0, 80); setTimeout(() => bc({ t: 'ring', label }), ms); return out(ws, { t: 'alarmok' }); }
       if (m.t === 'enter') { if (!R(m.r)) return; enter(ws, m.r); return upd(); }
       if (m.t === 'rename') { const n = String(m.name || '').trim().slice(0, 24); if (n.length < 2) return; ws.name = n; return upd(); }
       if (m.t === 'move') { if (!R(m.r)) return; wss.clients.forEach(c => c.joined && c.code === m.code && enter(c, m.r)); return upd(); }
