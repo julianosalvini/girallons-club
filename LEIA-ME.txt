@@ -32,3 +32,21 @@ ABERTURA: o logo oficial aparece por 4 segundos ao abrir o app, com a musica de 
 (renderer/assets/intro.mp3). Para nao tocar mais: Configuracoes > desmarque "Tocar a musica de abertura".
 TEMPO DA MESA: o topo da sala mostra ha quanto tempo a mesa esta ativa.
 FALA: quem esta falando tem o nome em negrito e piscando (lista da sala e lista "Na mesa").
+
+SALAS: clique DUAS vezes numa sala para entrar; seu nome aparece dentro dela. Cada sala tem seu proprio
+chat, Theme Song, efeitos (Now), fundo e volume. A voz acompanha a sala em que voce esta.
+ADMIN: pode mover pessoas (clique no nome em "Na mesa") e tornar outra pessoa admin, com todos os poderes.
+THEME SONG: a musica pertence a sala e continua tocando quando o admin sai; quem entra ouve de onde ela esta.
+Nao vaza para outras salas. Atalhos acima do botao: tocar/pausar, parar (so admin) e volume (todos).
+VOLUME: o admin ajusta o volume geral da sala; cada pessoa ajusta o "meu volume" so para si.
+NOW: botao ▶ acima dele toca o efeito selecionado (so admin).
+NOME: botao ✏ ao lado do seu nome troca o nome a qualquer momento.
+
+FICHAS (Vampiro: A Idade das Trevas)
+- O Mestre (admin) abre "Jogo" no topo e libera a ficha. Os jogadores (nao-admins) ganham o botao "Ficha".
+- Clique nas bolinhas e quadrados para preencher (clicar de novo na ultima bolinha diminui 1).
+  Atributos e Virtudes comecam em 1. Aba "Anotacoes" = bloco de notas pessoal.
+- Tudo e salvo automaticamente no PC do jogador (fichas-CODIGO.json) e enviado ao PC do Mestre (arquivo da mesa).
+- "Compartilhar no chat" gera uma imagem estatica da ficha e envia para a sala atual.
+- O Mestre ve as fichas dos jogadores (somente leitura) em "Fichas" no topo.
+- D&D 3.5 e 5e: aparecem como "Em breve".

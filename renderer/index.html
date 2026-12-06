@@ -63,6 +63,17 @@ footer{padding:12px 20px 16px;display:flex;flex-direction:column;gap:10px;border
 #splash h1{margin:0;font:700 34px Georgia,serif;color:var(--ac2)}
 .bar{width:240px;height:4px;background:#2a2118;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));animation:ld 4s linear forwards}
 @keyframes ld{from{width:0}to{width:100%}}
+.grp{display:flex;flex-direction:column;gap:4px;position:relative}.mini{display:flex;gap:4px}.mini button{padding:3px 10px;font-size:13px;flex:1}
+#vpop{display:none;position:absolute;bottom:100%;left:0;margin-bottom:6px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;width:250px;z-index:4;box-shadow:0 10px 30px #000a}
+#vpop label{display:block;font-size:12px;color:var(--mu);margin-bottom:10px}#vpop input{width:100%;padding:0;margin-top:4px}
+.ghost{padding:0 5px!important;background:transparent!important;border:0!important;font-size:13px}.acts{align-items:flex-end}
+.vu i{font-style:normal;font-size:12px}.vu i:first-of-type{margin-left:auto}.mu small{color:var(--mu);font-size:11px;margin-left:auto}.mu{border-radius:8px}.mu.ck{cursor:pointer}.mu.ck:hover{background:var(--el)}
+#ucard .ui>div{display:flex;align-items:center;gap:2px}#un{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shov{position:fixed;inset:0;z-index:20;background:#0d0b09;display:none;flex-direction:column}
+.shbar{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--bd);align-items:center;flex-wrap:wrap}.shbar button.on{background:var(--ac);color:#20150a;border-color:transparent}
+#shbody{flex:1;overflow:auto;padding:20px;display:flex;justify-content:flex-start;align-items:flex-start}#shbody>.sh{margin:0 auto;flex:none}
+#notes{width:min(820px,100%);height:100%;margin:0 auto;background:#14110e;border-radius:14px;padding:16px;font:15px/1.6 Georgia,serif;resize:none}
+.toast{position:fixed;right:20px;bottom:24px;z-index:50;background:var(--pn);border:1px solid var(--ac);border-radius:12px;padding:12px 16px;box-shadow:0 10px 30px #000a;animation:pop .4s,fo .6s 4s forwards}@keyframes fo{to{opacity:0;transform:translateY(10px)}}
 @media(max-width:700px){aside{width:210px}}
 </style></head><body>
 <div id="splash"><img src="assets/girallon.png" alt=""><h1>Girallon’s Club</h1><div class="bar"><i></i></div></div>
@@ -78,13 +89,16 @@ footer{padding:12px 20px 16px;display:flex;flex-direction:column;gap:10px;border
 <div class="sec"><span>SALAS</span><button id="nr" class="pri" style="padding:1px 9px">＋</button></div><div id="rlist"></div>
 <div id="mem"></div>
 <div id="vbox"><div id="vst">Voz desconectada</div><div class="rw"><button id="bV">🎤 Entrar na voz</button><button id="bM" style="display:none">🔇</button><button id="bW" style="display:none">🎚</button></div></div>
-<div id="ucard"><div class="av" id="uav"></div><div class="ui"><b id="un"></b><small id="ur"></small></div><button id="bS" title="Configurações">⚙</button><button id="bF" title="Add friend">👥</button></div></aside>
+<div id="ucard"><div class="av" id="uav"></div><div class="ui"><div><b id="un"></b> <button id="bRn" class="ghost" title="Trocar nome">✏</button></div><small id="ur"></small></div><button id="bS" title="Configurações">⚙</button><button id="bF" title="Add friend">👥</button></div></aside>
 <main><header><h2><span class="hash">#</span> <span id="rt"></span></h2><span class="pill" id="utime">⏱ Mesa ativa há 00:00:00</span><span class="pill" id="haddr" style="display:none"></span><span class="grow"></span>
-<button id="xb">🖼 Fundo</button><button id="xc">🗑 Apagar chat</button><button id="xr">Excluir sala</button></header>
+<button id="xg">🎮 Jogo</button><button id="xf">📜 Fichas</button><button id="xb">🖼 Fundo</button><button id="xc">🗑 Apagar chat</button><button id="xr">Excluir sala</button></header>
 <div id="stage"><div id="big"></div><div id="log"></div></div>
-<footer><div class="acts"><button id="bT">🎵 Theme Song</button><button id="bN">⚡ Now</button><button id="bD" class="pri">🎲 Roll Dice</button></div>
+<footer><div class="acts"><div class="grp"><div class="mini"><button id="tpp" title="Tocar / Pausar">⏯</button><button id="tst" title="Parar">⏹</button><button id="tvb" title="Volume">🔊</button></div><div id="vpop"></div><button id="bT">🎵 Theme Song</button></div>
+<div class="grp"><div class="mini"><button id="npl" title="Tocar o efeito selecionado">▶</button></div><button id="bN">⚡ Now</button></div><button id="bD" class="pri">🎲 Roll Dice</button><button id="bSh">📜 Ficha</button></div>
 <div class="cmp"><button id="bI" title="Enviar imagem">🖼️</button><input id="fi" type="file" accept="image/*" hidden><input id="ci" placeholder="Mensagem na sala…"></div></footer></main></div>
+<div id="shov"><div class="shbar"><button id="shT1" class="on">📜 Ficha</button><button id="shT2">📝 Anotações</button><b id="shti" style="margin-left:8px;color:var(--ac2)"></b><span class="grow" style="flex:1"></span><span id="shst" style="color:var(--mu);font-size:13px"></span><button id="shShare" class="pri">📤 Compartilhar no chat</button><button id="shX">✕ Fechar</button></div><div id="shbody"></div></div>
 <div id="modal"><div id="box"></div></div>
+<script src="sheet.js"></script>
 <script>
 const LOGO=`<circle cx="48" cy="48" r="46" fill="#2a241d" stroke="#c8872e" stroke-width="3"/>
 <path d="M10 70 q10-8 18 0 M68 70 q10-8 18 0" stroke="#9a9a9a" stroke-width="5" fill="none" stroke-dasharray="9 5"/>
@@ -100,7 +114,7 @@ const imgTag=u=>/^data:image\//.test(u||'')?`<img src="${u}">`:'';
 const M=r=>media[r]||(media[r]={theme:[],fx:[]}),url=a=>URL.createObjectURL(new Blob([a]));
 const b64=a=>{let r='',u=new Uint8Array(a);for(let i=0;i<u.length;i+=32768)r+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(r)},unb=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer;
 // ---- conta ----
-async function auth(reg){const r=await G.auth(lu.value,lp.value,reg);if(r.err)return lm.textContent=r.err;P=r.profile;lp.value='';menu_()}
+async function auth(reg){const r=await G.auth(lu.value,lp.value,reg);if(r.err)return lm.textContent=r.err;P=r.profile;lp.value='';try{mySheets=await G.sheetLoad()||{}}catch{mySheets={}}menu_()}
 bL.onclick=()=>auth(false);bR.onclick=()=>auth(true);lp.onkeydown=e=>{if(e.key=='Enter')auth(false)};
 function menu_(){login.style.display='none';app.style.display='none';menu.style.display='flex';mh.textContent='Olá, '+P.name;mc.textContent=P.code;
  mt.innerHTML=P.tables.map(a=>`<button data-a="${esc(a)}">${esc(a)}</button>`).join('');mt.querySelectorAll('button').forEach(b=>b.onclick=()=>connect(b.dataset.a))}
@@ -118,20 +132,24 @@ const stopA=()=>{if(aud){aud.pause();aud=null}};
 // ---- mensagens do servidor ----
 function handle(m){
  if(m.t=='denied'){alert('Você não foi convidado para esta mesa.')}
- else if(m.t=='state'){admin=m.admin;rooms=m.rooms;invited=m.invited;logs=m.logs;bg=m.bg||{};started=Date.now()-(m.up||0);media={};m.items.forEach(handle);users=m.users;if(!rooms.includes(cur))cur=rooms[0];
+ else if(m.t=='state'){admin=m.admin;rooms=m.rooms;invited=m.invited;logs=m.logs;bg=m.bg||{};game=m.game||null;sheetsAdm=m.sheets||{};if(!admin&&game&&mySheets.vtm)send({t:'sheet',g:game,data:mySheets.vtm});started=Date.now()-(m.up||0);media={};m.items.forEach(handle);users=m.users;cur=m.at||rooms[0];stopA();tcur=null;tvol={};
   if(!admin&&!P.tables.includes(curAddr)){P.tables.push(curAddr);G.save(P)}
   menu.style.display='none';app.style.display='flex';draw()}
- else if(m.t=='users'){users=m.users;let c=0;users.forEach(u=>{const f=P.friends.find(f=>f.code==u.code);if(f&&f.name!=u.name){f.name=u.name;c=1}});if(c)G.save(P);vsync();draw()}
+ else if(m.t=='users'){users=m.users;{const sf=users.find(u=>u.code==P.code);if(sf)admin=sf.admin}let c=0;users.forEach(u=>{const f=P.friends.find(f=>f.code==u.code);if(f&&f.name!=u.name){f.name=u.name;c=1}});if(c)G.save(P);vsync();draw()}
  else if(m.t=='room'){rooms.push(m.r);logs[m.r]=[];draw()}
  else if(m.t=='delroom'){rooms=rooms.filter(x=>x!=m.r);delete logs[m.r];if(cur==m.r){stopA();cur=rooms[0]}if(vr==m.r)vleave();draw()}
  else if(m.t=='invite'){invited=m.invited}
  else if(m.t=='bg'){if(m.img)bg[m.r]=m.img;else delete bg[m.r];draw()}
+ else if(m.t=='game'){game=m.g;if(!admin&&game){toast('📜 O Mestre liberou a ficha: Vampiro — A Idade das Trevas');if(mySheets.vtm)send({t:'sheet',g:game,data:mySheets.vtm})}if(!game)closeSheet();draw()}
+ else if(m.t=='sheetu'){sheetsAdm[m.code]={g:m.g,name:m.name,data:m.data}}
+ else if(m.t=='sheets'){sheetsAdm=m.sheets||{}}
  else if(m.t=='vpeers'){m.peers.forEach(vcall)}
  else if(m.t=='sig'){onSig(m)}
  else if(m.t=='media'){M(m.r)[m.k].push({id:m.id,name:m.name,u:url(unb(m.b))});panel()}
- else if(m.t=='theme'&&m.r==cur){stopA();
-  if(m.a=='play'){const it=M(cur).theme[m.i];if(it){aud=new Audio(it.u);sink(aud);aud.onended=()=>{if(admin)send({t:'theme',r:cur,a:'play',i:(m.i+1)%M(cur).theme.length})};aud.play().catch(()=>{});pl[cur]=m.i}}panel()}
- else if(m.t=='fx'&&m.r==cur){const it=M(cur).fx[m.i];if(it){const f=new Audio(it.u);sink(f);f.play().catch(()=>{})}}
+ else if(m.t=='tstate'&&m.r==cur){tapply(m)}
+ else if(m.t=='tvol'){tvol[m.r]=m.v;if(m.r==cur)applyVol()}
+ else if(m.t=='moved'){go(m.r)}
+ else if(m.t=='fx'&&m.r==cur){const it=M(cur).fx[m.i];if(it){const f=new Audio(it.u);sink(f);f.volume=myVol;f.play().catch(()=>{})}}
  else if(m.t=='chat'||m.t=='roll'){(logs[m.r]=logs[m.r]||[]).push(m);if(m.r==cur)draw()}
  else if(m.t=='clear'){logs[m.r]=[];draw()}
  else if(m.t=='delmsg'){logs[m.r]=(logs[m.r]||[]).filter(x=>x.id!=m.id);draw()}
@@ -141,17 +159,19 @@ const avt=n=>`<div class="av" style="background:hsl(${hue(n)} 45% 42%)">${esc((n
 const hm=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';
 let lastRid='';
 function draw(){
- rlist.innerHTML=rooms.map(r=>`<button class="room ${r==cur?'on':''}" data-r="${esc(r)}"><span class="hash">#</span>${esc(r)}${vr==r?'<span class="live">🔊</span>':''}</button>${users.filter(u=>u.voice==r).map(u=>`<div class="vu" data-vc="${u.code}">${avt(u.name)}<span>${esc(u.name)}</span></div>`).join('')}`).join('');
- rlist.querySelectorAll('.room').forEach(b=>b.onclick=()=>{stopA();cur=b.dataset.r;draw()});
+ rlist.innerHTML=rooms.map(r=>`<button class="room ${r==cur?'on':''}" data-r="${esc(r)}" title="Clique duas vezes para entrar"><span class="hash">#</span>${esc(r)}${r==cur?'<span class="live">●</span>':''}</button>${users.filter(u=>u.at==r).map(u=>`<div class="vu" data-vc="${u.code}">${avt(u.name)}<span>${esc(u.name)}</span>${u.voice==r?'<i>🎤</i>':''}${u.admin?'<i>👑</i>':''}</div>`).join('')}`).join('');
+ rlist.querySelectorAll('.room').forEach(b=>b.ondblclick=()=>{if(b.dataset.r!=cur)send({t:'enter',r:b.dataset.r})});
  rt.textContent=cur;haddr.style.display=admin&&hostInfo?'':'none';haddr.textContent=admin&&hostInfo?'📡 '+hostInfo.ips.map(i=>i+':'+hostInfo.port).join(' · '):'';
- nr.style.display=xc.style.display=xb.style.display=admin?'':'none';xr.style.display=admin&&rooms.length>1?'':'none';
+ nr.style.display=xc.style.display=xb.style.display=xg.style.display=xf.style.display=tpp.style.display=tst.style.display=npl.style.display=admin?'':'none';xr.style.display=admin&&rooms.length>1?'':'none';
  const l=[...(logs[cur]||[])].reverse().find(x=>x.t=='roll');
  big.innerHTML=l?`<div class="rc ${l.id!=lastRid?'pop':''}"><div class="tot">${l.total}</div><div class="ri"><div class="who">${esc(l.who)} rolou</div><div class="expr">${l.qty}d${l.die}${l.bonus?' +'+l.bonus:''}</div><div class="dd">[${l.rolls.join(', ')}]</div></div></div>`:'<div class="rc empty">🎲 Nenhuma rolagem ainda — use Roll Dice</div>';
  lastRid=l?l.id:'';
  $('#log').innerHTML=(logs[cur]||[]).slice(-100).map(m=>`<div class="m">${avt(m.who)}<div class="mb"><div class="mh"><b>${esc(m.who)}</b><span class="t">${hm(m.ts)}</span>${admin?`<a class="dx" data-id="${m.id}" title="Apagar">✕</a>`:''}</div>${m.t=='chat'?`<div class="mt">${esc(m.x||'')}</div>${imgTag(m.img)}`:`<div class="mt">🎲 ${m.qty}d${m.die}${m.bonus?'+'+m.bonus:''} <span class="rs">[${m.rolls.join(', ')}]</span> = <b class="chip">${m.total}</b></div>`}</div></div>`).join('');
- mem.innerHTML=`<div class="sec"><span>NA MESA — ${users.length}</span></div>`+users.map(u=>`<div class="mu" data-vc="${u.code}">${avt(u.name)}<span>${esc(u.name)}</span>${u.admin?'<i>👑</i>':''}</div>`).join('');
- un.textContent=P.name;ur.textContent=admin?'Mestre':'Jogador';uav.textContent=(P.name[0]||'?').toUpperCase();uav.style.background=`hsl(${hue(P.name)} 45% 42%)`;
+ mem.innerHTML=`<div class="sec"><span>NA MESA — ${users.length}</span></div>`+users.map(u=>`<div class="mu ${admin?'ck':''}" data-code="${u.code}" data-vc="${u.code}" ${admin?'title="Clique para mover / dar admin"':''}>${avt(u.name)}<span>${esc(u.name)}</span>${u.admin?'<i>👑</i>':''}<small>#${esc(u.at||'')}</small></div>`).join('');
+ mem.querySelectorAll('.mu').forEach(el=>el.onclick=()=>admin&&umenu(el.dataset.code));
+ un.textContent=P.name;ur.textContent=admin?'Admin':'Jogador';uav.textContent=(P.name[0]||'?').toUpperCase();uav.style.background=`hsl(${hue(P.name)} 45% 42%)`;
  stage.style.backgroundImage=bg[cur]?`linear-gradient(#0d0b09b0,#0d0b09b0),url("${bg[cur]}")`:'none';stage.style.backgroundSize='cover';stage.style.backgroundPosition='center';
+ bSh.style.display=admin?'none':'';bSh.disabled=!game;bSh.title=game?'Abrir sua ficha':'O Mestre ainda não liberou uma ficha';
  applySp();stage.scrollTop=stage.scrollHeight}
 $('#log').onclick=e=>{const t=e.target;if(t.tagName=='IMG')t.classList.toggle('big');else if(t.classList.contains('dx'))send({t:'delmsg',r:cur,id:t.dataset.id})};
 xc.onclick=()=>{if(confirm('Apagar TODO o chat de #'+cur+'? Isso não pode ser desfeito.'))send({t:'clear',r:cur})};
@@ -205,6 +225,58 @@ function vols(){kind=null;modal.style.display='flex';const l=users.filter(u=>u.v
  box.querySelectorAll('[data-c]').forEach(r=>r.oninput=()=>{const v=r.value/100;vol[r.dataset.c]=v;r.nextElementSibling.textContent=r.value+'%';if(peers[r.dataset.c])peers[r.dataset.c].el.volume=v;try{localStorage.setItem('vol',JSON.stringify(vol))}catch{}})}
 bW.onclick=vols;
 bM.onclick=()=>{muted=!muted;stream.getAudioTracks().forEach(t=>t.enabled=!muted);vui()};
+// ---- fichas de personagem ----
+let game=null,sheetsAdm={},mySheets={},shd={},shro=false,shtm=null;
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4800)}
+function schedSave(){if(shro)return;shst.textContent='Salvando…';clearTimeout(shtm);shtm=setTimeout(flushSheet,500)}
+function flushSheet(){if(shro||!shd)return;clearTimeout(shtm);mySheets.vtm=shd;G.sheetSave('vtm',shd);if(ws&&ws.readyState==1&&game)send({t:'sheet',g:game,data:shd});shst.textContent='Salvo no seu PC e no PC do Mestre ✓'}
+function shTab(n){shT1.classList.toggle('on',n==1);shT2.classList.toggle('on',n==2);
+ if(n==1)shbody.innerHTML=sheetHTML(shd,shro);else{shbody.innerHTML='<textarea id="notes" data-f="notes" placeholder="Anotações pessoais — bloco de notas geral do seu personagem…"></textarea>';notes.value=shd.notes||''}}
+function openSheet(ro,data,title){shro=ro;shd=data;shov.style.display='flex';shti.textContent=title||'';shT2.style.display=shShare.style.display=ro?'none':'';shst.textContent='';shTab(1)}
+function closeSheet(){if(shov.style.display!='flex')return;flushSheet();shov.style.display='none'}
+shT1.onclick=()=>shTab(1);shT2.onclick=()=>shTab(2);shX.onclick=closeSheet;
+shbody.addEventListener('click',e=>{if(shro)return;const t=e.target;
+ if(t.classList.contains('sh-d')){const ds=t.parentNode,k=ds.dataset.k,n=[...ds.children].indexOf(t)+1,min=+ds.dataset.min;let v=shd[k]==null?min:+shd[k];v=Math.max(min,v==n?n-1:n);shd[k]=v;[...ds.children].forEach((c,i)=>c.classList.toggle('on',i<v));schedSave()}
+ else if(t.classList.contains('sh-bx')){const k=t.dataset.k;shd[k]=shd[k]?0:1;t.classList.toggle('on',!!shd[k]);schedSave()}});
+shbody.addEventListener('input',e=>{if(shro)return;const f=e.target.dataset&&e.target.dataset.f;if(f){shd[f]=e.target.value;schedSave()}});
+shShare.onclick=async()=>{shst.textContent='Gerando imagem…';try{flushSheet();const img=await sheetImg(shd);send({t:'chat',r:cur,x:'📜 Ficha de '+(shd.i_nome||P.name)+' — Vampiro: A Idade das Trevas',img});shst.textContent='Enviada ao chat ✓'}catch(e){shst.textContent='Não foi possível gerar a imagem.'}};
+bSh.onclick=()=>{if(!game)return toast('O Mestre ainda não liberou uma ficha.');openSheet(false,mySheets.vtm||(mySheets.vtm={}),P.name)};
+xg.onclick=()=>{kind=null;modal.style.display='flex';
+ box.innerHTML=`<h2>🎮 Tipo de jogo</h2><p style="color:var(--mu)">Escolha o sistema e libere a ficha para os jogadores preencherem.</p>
+ <div class="item"><span>Vampiro: A Idade das Trevas</span><button data-g="vtm" class="${game=='vtm'?'pri':''}">${game=='vtm'?'✔ Liberada':'Liberar ficha'}</button></div>
+ <div class="item"><span>D&amp;D 3.5</span><button disabled>Em breve</button></div><div class="item"><span>D&amp;D 5e</span><button disabled>Em breve</button></div>
+ ${game?'<div class="row"><button id="gn">Retirar a ficha dos jogadores</button></div>':''}`;
+ box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{send({t:'game',g:'vtm'});modal.style.display='none'});const gn_=$('#gn');if(gn_)gn_.onclick=()=>{send({t:'game',g:null});modal.style.display='none'}};
+xf.onclick=()=>{kind=null;modal.style.display='flex';const l=Object.entries(sheetsAdm);
+ box.innerHTML='<h2>📜 Fichas dos jogadores</h2>'+(l.map(([c,x])=>`<div class="item"><span>${esc(x.name)} <small style="color:var(--mu)">· ${esc(x.data.i_nome||'sem nome')} ${esc(x.data.i_cla||'')}</small></span><button data-c="${esc(c)}">Ver</button></div>`).join('')||'<p style="color:var(--mu)">Nenhum jogador enviou ficha ainda.</p>');
+ box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const x=sheetsAdm[b.dataset.c];modal.style.display='none';openSheet(true,x.data,x.name+' (somente leitura)')})};
+// ---- sala: música própria, volume, mover, admin, nome ----
+let tcur=null,tvol={},fxSel=0,myVol=1;try{myVol=+(localStorage.getItem('mvol')??1)}catch{}
+function applyVol(){if(aud)aud.volume=Math.min(1,Math.max(0,(tvol[cur]??1)*myVol))}
+function tapply(m){stopA();tcur=m;const it=M(cur).theme[m.idx];panel();if(!it||(!m.playing&&!m.pos))return;
+ aud=new Audio(it.u);sink(aud);applyVol();
+ aud.onended=()=>send({t:'tend',r:cur,idx:m.idx});
+ aud.onloadedmetadata=()=>{try{aud.currentTime=m.pos||0}catch{}if(m.playing)aud.play().catch(()=>{})}}
+function go(r){const v=!!vr;if(v)vleave();stopA();tcur=null;cur=r;draw();if(v)vjoin()}
+const tToggle=()=>send({t:'theme',r:cur,a:(tcur&&tcur.playing)?'pause':'play'});
+tpp.onclick=tToggle;tst.onclick=()=>send({t:'theme',r:cur,a:'stop'});
+npl.onclick=()=>{if(M(cur).fx[fxSel])send({t:'fx',r:cur,i:fxSel});else bN.click()};
+tvb.onclick=e=>{e.stopPropagation();if(vpop.style.display=='block'){vpop.style.display='none';return}
+ const g=Math.round((tvol[cur]??1)*100);
+ vpop.innerHTML=`<label>${admin?'Volume geral (todos na sala)':'Volume geral (definido pelo admin)'}<input type="range" min="0" max="100" value="${g}" id="vmS" ${admin?'':'disabled'}></label><label>Meu volume (só para mim)<input type="range" min="0" max="100" value="${Math.round(myVol*100)}" id="vpS"></label>`;
+ vpop.style.display='block';let lt=0;
+ if(admin){vmS.oninput=()=>{if(Date.now()-lt>80){lt=Date.now();send({t:'tvol',r:cur,v:vmS.value/100})}};vmS.onchange=()=>send({t:'tvol',r:cur,v:vmS.value/100})}
+ vpS.oninput=()=>{myVol=vpS.value/100;try{localStorage.setItem('mvol',myVol)}catch{}applyVol()}};
+document.addEventListener('click',e=>{if(!vpop.contains(e.target)&&e.target!==tvb)vpop.style.display='none'});
+function umenu(code){const u=users.find(x=>x.code==code);if(!u)return;kind=null;modal.style.display='flex';
+ box.innerHTML=`<h2>${esc(u.name)}</h2><div class="row">Mover para: <select id="mvs" style="flex:1">${rooms.map(r=>`<option value="${esc(r)}" ${r==u.at?'selected':''}>${esc(r)}</option>`).join('')}</select><button class="pri" id="mvb">Mover</button></div>
+ ${u.code==P.code?'':`<div class="row"><button id="adb">${u.admin?'Remover admin':'👑 Tornar admin (todos os poderes)'}</button></div>`}`;
+ mvb.onclick=()=>{send({t:'move',code,r:mvs.value});modal.style.display='none'};
+ const ab=$('#adb');if(ab)ab.onclick=()=>{send({t:'setadmin',code,on:!u.admin});modal.style.display='none'}}
+bRn.onclick=()=>{kind=null;modal.style.display='flex';
+ box.innerHTML=`<h2>Trocar nome</h2><div class="row"><input id="nn" value="${esc(P.name)}" maxlength="24" style="flex:1"><button class="pri" id="nok">Salvar</button></div><small id="ne" style="color:var(--rd)"></small>`;nn.focus();
+ const ok=async()=>{const r=await G.rename(nn.value);if(r.err)return ne.textContent=r.err;P.name=r.name;send({t:'rename',name:r.name});modal.style.display='none';draw()};
+ nok.onclick=ok;nn.onkeydown=e=>{if(e.key=='Enter')ok()}};
 // ---- música de abertura (pode ser desligada em Configurações) ----
 let introOn=true;try{introOn=localStorage.getItem('intro')!=='off'}catch{}
 const intro=new Audio('assets/intro.mp3');intro.volume=.7;
@@ -244,14 +316,14 @@ let kind=null;
 function panel(){if(modal.style.display!='flex'||!kind)return;
  const k=kind,L=M(cur)[k],t=k=='theme';
  box.innerHTML=`<h2>${t?'🎵 Theme Song':'⚡ Now (efeitos)'} — #${esc(cur)}</h2>
- ${admin?`<label class="row"><button class="pri" onclick="up.click()">Adicionar MP3 do computador</button><input id="up" type="file" accept="audio/*" multiple hidden></label>
- ${t?`<div class="row"><button id="pp">⏯ Tocar/Pausar</button><button id="nx">⏭ Próxima</button></div>`:''}`:'<small style="color:var(--mu)">Somente o Mestre controla os sons.</small>'}
- ${L.map((x,i)=>`<div class="item"><span>${t&&pl[cur]===i&&aud?'▶ ':''}${esc(x.name)}</span>${admin?`<button data-i="${i}" class="pl">${t?'Tocar':'Now!'}</button>`:''}</div>`).join('')||'<p style="color:var(--mu)">Playlist vazia.</p>'}`;
+ ${admin?`<div class="row"><button class="pri" id="upb">Adicionar MP3 do computador</button><input id="up" type="file" accept="audio/*" multiple hidden></div>
+ ${t?`<div class="row"><button id="pp">⏯ Tocar/Pausar</button><button id="st">⏹ Parar</button><button id="nx">⏭ Próxima</button></div>`:''}`:'<small style="color:var(--mu)">Somente administradores controlam os sons.</small>'}
+ ${L.map((x,i)=>`<div class="item"><span>${t&&tcur&&tcur.idx===i&&tcur.playing?'▶ ':''}${!t&&fxSel===i?'★ ':''}${esc(x.name)}</span>${admin?`<button data-i="${i}" class="pl">${t?'Tocar':'Now!'}</button>`:''}</div>`).join('')||'<p style="color:var(--mu)">Playlist vazia — cada sala tem a sua própria playlist.</p>'}`;
  if(!admin)return;
- $('#up').onchange=async e=>{for(const f of e.target.files)send({t:'media',r:cur,k,id:Date.now()+'-'+(idc++),name:f.name.replace(/\.[^.]+$/,''),b:b64(await f.arrayBuffer())})};
- document.querySelectorAll('.pl').forEach(b=>b.onclick=()=>send(t?{t:'theme',r:cur,a:'play',i:+b.dataset.i}:{t:'fx',r:cur,i:+b.dataset.i}));
- if(t){$('#pp').onclick=()=>send(aud&&!aud.paused?{t:'theme',r:cur,a:'stop'}:{t:'theme',r:cur,a:'play',i:pl[cur]||0});
-  $('#nx').onclick=()=>L.length&&send({t:'theme',r:cur,a:'play',i:((pl[cur]??-1)+1)%L.length})}}
+ upb.onclick=()=>up.click();
+ up.onchange=async e=>{for(const f of e.target.files)send({t:'media',r:cur,k,id:Date.now()+'-'+(idc++),name:f.name.replace(/\.[^.]+$/,''),b:b64(await f.arrayBuffer())})};
+ box.querySelectorAll('.pl').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(t)send({t:'theme',r:cur,a:'play',i});else{fxSel=i;send({t:'fx',r:cur,i});panel()}});
+ if(t){pp.onclick=tToggle;st.onclick=()=>send({t:'theme',r:cur,a:'stop'});nx.onclick=()=>send({t:'theme',r:cur,a:'next'})}}
 bT.onclick=()=>{kind='theme';modal.style.display='flex';panel()};
 bN.onclick=()=>{kind='fx';modal.style.display='flex';panel()};
 let ds={die:20,qty:1,bonus:0};
